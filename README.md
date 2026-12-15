@@ -30,15 +30,15 @@ someone else's result, and a retry charges the customer twice.
 | no duplicate jobs from retried requests | optional `idempotency_key`, unique per queue |
 
 ```python
-with queue.connect() as conn:                      # producer
+with queue.connect() as conn:  # producer
     conn.execute("INSERT INTO orders ...")
     enqueue(conn, "charge", {"order": 42}, idempotency_key="charge-42")
-    conn.commit()                                  # order and job commit together
+    conn.commit()  # order and job commit together
 
-job = queue.claim(conn, worker="w1")[0]            # worker
+job = queue.claim(conn, worker="w1")[0]  # worker
 if job.effect_once(conn, f"charge:{job.payload['order']}"):
-    conn.execute("INSERT INTO charges ...")        # the side effect, same transaction
-queue.complete(conn, job)                          # fenced by the claim's token
+    conn.execute("INSERT INTO charges ...")  # the side effect, same transaction
+queue.complete(conn, job)  # fenced by the claim's token
 conn.commit()
 ```
 
